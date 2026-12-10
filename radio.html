@@ -1,1453 +1,188 @@
+
 <!DOCTYPE html>
 <html lang="sv">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Webbradio – Direktsänd Radio</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0b1120;
-            color: #f8fafc;
-        }
-        @keyframes eqBar {
-            0%, 100% { height: 25%; }
-            50% { height: 100%; }
-        }
-        .eq-bar {
-            width: 3px;
-            background-color: currentColor;
-            border-radius: 9999px;
-            height: 25%;
-        }
-        .playing .eq-bar:nth-child(1) { animation: eqBar 0.75s ease-in-out infinite; }
-        .playing .eq-bar:nth-child(2) { animation: eqBar 0.55s ease-in-out infinite 0.15s; }
-        .playing .eq-bar:nth-child(3) { animation: eqBar 0.85s ease-in-out infinite 0.3s; }
-        .playing .eq-bar:nth-child(4) { animation: eqBar 0.65s ease-in-out infinite 0.1s; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Putte play :-)</title>
 
-        input[type="range"] {
-            -webkit-appearance: none;
-            background: transparent;
-            cursor: pointer;
-        }
-        input[type="range"]::-webkit-slider-runnable-track {
-            background: #334155;
-            height: 0.35rem;
-            border-radius: 9999px;
-        }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            margin-top: -4px;
-            background-color: #38bdf8;
-            height: 0.95rem;
-            width: 0.95rem;
-            border-radius: 9999px;
-            transition: transform 0.15s ease;
-        }
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.15);
-        }
-    </style>
+<style>
+body{
+    font-family:Segoe UI,Arial,sans-serif;
+    background:#1f1f1f;
+    color:white;
+    text-align:center;
+    padding:30px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+    background:#2d2d2d;
+    padding:20px;
+    border-radius:12px;
+}
+
+select{
+    width:100%;
+    padding:10px;
+    font-size:16px;
+    margin-bottom:20px;
+}
+
+img{
+    max-width:250px;
+    border-radius:10px;
+    margin-bottom:15px;
+}
+
+audio{
+    width:100%;
+}
+
+p{
+    color:#ddd;
+}
+</style>
 </head>
-<body class="min-h-screen flex flex-col pb-28 sm:pb-32 selection:bg-sky-500 selection:text-white">
+<body>
 
-    <!-- Toppmeny / Header -->
-    <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
-                        <i class="fa-solid fa-radio text-white text-lg"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Tjo Webbradio</h1>
-                        <p class="text-xs text-slate-400">Direktsända radiokanaler & nyheter</p>
-                    </div>
-                </div>
-                <button onclick="openModal()" class="sm:hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
-                    <i class="fa-solid fa-plus text-sky-400"></i> Ny kanal
-                </button>
-            </div>
+<div class="container">
 
-            <!-- Sök & Lägg till kanal -->
-            <div class="flex items-center gap-3">
-                <div class="relative flex-1 sm:w-64">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="searchInput" placeholder="Sök kanal, program eller P4-ort..." 
-                        class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500 transition">
-                </div>
-                <button onclick="openModal()" class="hidden sm:flex px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium items-center gap-2 shadow-lg shadow-sky-600/20 transition cursor-pointer">
-                    <i class="fa-solid fa-plus"></i> Ny kanal
-                </button>
-            </div>
-        </div>
+<h1>Tjo, Sveriges Radio</h1>
 
-        <!-- Kategorifilter -->
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-                <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-sky-500 text-white transition whitespace-nowrap cursor-pointer">
-                    Alla kanaler
-                </button>
-                <button onclick="setFilter('favorites')" data-filter="favorites" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-800/80 text-slate-300 hover:bg-slate-800 transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i> Favoriter
-                </button>
-                <button onclick="setFilter('public')" data-filter="public" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-800/80 text-slate-300 hover:bg-slate-800 transition whitespace-nowrap cursor-pointer">
-                    Sveriges Radio (Public Service)
-                </button>
-                <button onclick="setFilter('commercial')" data-filter="commercial" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-800/80 text-slate-300 hover:bg-slate-800 transition whitespace-nowrap cursor-pointer">
-                    Kommersiell & Nyheter
-                </button>
-            </div>
+<select id="channels"></select>
 
-            <button onclick="refreshSrApi(true)" title="Uppdatera liveprogram & strömmar från Sveriges Radio API"
-                class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition whitespace-nowrap cursor-pointer shrink-0">
-                <i id="srSyncIcon" class="fa-solid fa-rotate text-sky-400"></i>
-                <span id="srSyncStatus">SR API: Väntar</span>
-            </button>
-        </div>
-    </header>
+<h2 id="name"></h2>
 
-    <!-- Huvudinnehåll -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
-        <!-- Informations- / Felmeddelande -->
-        <div id="statusBanner" class="hidden mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start justify-between gap-4">
-            <div class="flex items-start gap-3">
-                <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-0.5"></i>
-                <div class="text-xs sm:text-sm text-amber-200">
-                    <p class="font-semibold text-amber-100" id="bannerTitle">Kunde inte ansluta till strömmen</p>
-                    <p class="text-amber-200/80 mt-0.5" id="bannerText">Strömmen svarade inte eller blockerades av webbläsaren. Klicka på penn-ikonen på kanalkortet för att redigera ström-URL:en.</p>
-                </div>
-            </div>
-            <button onclick="hideBanner()" class="text-amber-300 hover:text-white p-1 cursor-pointer">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
+<img id="image" style="display:none">
 
-        <!-- Kanalrutnät -->
-        <div id="channelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+<p id="tagline"></p>
 
-        <!-- Tomt resultat -->
-        <div id="emptyState" class="hidden py-16 text-center">
-            <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center mx-auto mb-4 text-slate-500">
-                <i class="fa-solid fa-radio text-2xl"></i>
-            </div>
-            <h3 class="text-base font-semibold text-slate-300">Inga kanaler hittades</h3>
-            <p class="text-sm text-slate-500 mt-1">Prova att ändra sökord eller filter, eller lägg till en egen strömlänk.</p>
-        </div>
-    </main>
+<audio id="player" controls></audio>
 
-    <!-- Fast Ljudspelare längst ner -->
-    <footer class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90 shadow-2xl">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-4">
-            <!-- Kanalinfo -->
-            <div class="flex items-center gap-3.5 min-w-0 flex-1">
-                <div id="playerLogo" class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-inner">
-                    <i class="fa-solid fa-radio text-slate-500 text-lg"></i>
-                </div>
-                <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2">
-                        <h2 id="playerTitle" class="text-sm sm:text-base font-semibold text-white truncate">Välj en radiokanal</h2>
-                        <div id="playerEqualizer" class="hidden items-end gap-0.5 h-3.5 text-sky-400 shrink-0">
-                            <span class="eq-bar"></span>
-                            <span class="eq-bar"></span>
-                            <span class="eq-bar"></span>
-                            <span class="eq-bar"></span>
-                        </div>
-                    </div>
-                    <p id="playerSubtitle" class="text-xs text-slate-400 truncate">Klicka på valfri kanal ovan för att börja lyssna</p>
-                </div>
-            </div>
+</div>
 
-            <!-- Uppspelningskontroller -->
-            <div class="flex items-center gap-3 sm:gap-5 shrink-0">
-                <span id="playerStatus" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800">
-                    <span class="w-1.5 h-1.5 rounded-full bg-slate-500" id="statusDot"></span>
-                    Redo
-                </span>
+<script>
 
-                <button id="playPauseBtn" onclick="togglePlay()" disabled
-                    class="w-12 h-12 rounded-full bg-sky-500 hover:bg-sky-400 disabled:bg-slate-800 disabled:text-slate-600 text-white flex items-center justify-center shadow-lg shadow-sky-500/25 transition transform active:scale-95 cursor-pointer disabled:cursor-not-allowed">
-                    <i id="playPauseIcon" class="fa-solid fa-play text-lg ml-0.5"></i>
-                </button>
-            </div>
+let channels=[];
 
-            <!-- Volymkontroll -->
-            <div class="hidden sm:flex items-center justify-end gap-2.5 flex-1 max-w-[180px]">
-                <button onclick="toggleMute()" class="text-slate-400 hover:text-white p-1.5 transition cursor-pointer" title="Ljud av/på">
-                    <i id="volumeIcon" class="fa-solid fa-volume-high text-sm"></i>
-                </button>
-                <input type="range" id="volumeSlider" min="0" max="1" step="0.02" value="0.85" class="w-24">
-            </div>
-        </div>
-    </footer>
+async function loadChannels() {
 
-    <!-- Modal för att lägga till eller redigera kanal -->
-    <div id="channelModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
-            <div class="flex items-center justify-between mb-5">
-                <h3 id="modalTitle" class="text-lg font-bold text-white">Lägg till radiokanal</h3>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1 cursor-pointer">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
+    let page = 1;
+    channels = [];
 
-            <form id="channelForm" class="space-y-4">
-                <input type="hidden" id="editChannelId">
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Kanalnamn</label>
-                    <input type="text" id="channelNameInput" required placeholder="T.ex. Star FM eller P4 Dalarna"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-sky-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Beskrivning / Slogan</label>
-                    <input type="text" id="channelDescInput" placeholder="Kort beskrivning av kanalen"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-sky-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Direktström URL (MP3, AAC eller .m3u8)</label>
-                    <input type="url" id="channelUrlInput" required placeholder="https://..."
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-sky-500">
-                    <p id="p4EditHint" class="hidden text-[11px] text-sky-400 mt-1.5">
-                        Redigerar strömlänken för vald lokal P4-station.
-                    </p>
-                </div>
-                <div class="grid grid-cols-2 gap-3" id="categoryColorRow">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Kategori</label>
-                        <select id="channelCategoryInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-sky-500">
-                            <option value="public">Sveriges Radio</option>
-                            <option value="commercial">Kommersiell & Nyheter</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Färgtema</label>
-                        <select id="channelColorInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-sky-500">
-                            <option value="from-sky-500 to-blue-600">Himmelsblå</option>
-                            <option value="from-rose-500 to-pink-600">Rosa / Röd</option>
-                            <option value="from-amber-500 to-orange-600">Orange / Guld</option>
-                            <option value="from-emerald-500 to-teal-600">Smaragdgrön</option>
-                            <option value="from-purple-500 to-indigo-600">Lila / Indigo</option>
-                        </select>
-                    </div>
-                </div>
+    // Hämta alla Sveriges Radio-kanaler
+    while (true) {
 
-                <div class="pt-3 flex items-center justify-between gap-3 border-t border-slate-800">
-                    <button type="button" id="deleteChannelBtn" onclick="deleteCurrentModalChannel()" class="hidden px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium transition cursor-pointer">
-                        Ta bort kanal
-                    </button>
-                    <div class="flex items-center gap-2 ml-auto">
-                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition cursor-pointer">
-                            Avbryt
-                        </button>
-                        <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium shadow-lg shadow-sky-600/20 transition cursor-pointer">
-                            Spara
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
+        const response = await fetch(
+            `https://api.sr.se/api/v2/channels?format=json&size=50&page=${page}`
+        );
 
-    <!-- Dold HTML5 Audio-spelare (UTAN crossorigin="anonymous" så att standard Icecast/SR-strömmar inte blockeras av CORS) -->
-    <audio id="audioPlayer" preload="none"></audio>
+        const data = await response.json();
 
-    <script>
-        /**
-         * Inbyggda SR API kanal-ID:n (srId) samt officiella strömmar som reserv om API eller CORS blockeras.
-         * MP3-strömmar (-mp3-96) placeras först eftersom de stöds av samtliga webbläsare utan AAC-codec-problem.
-         */
-        const DEFAULT_P4_CHANNELS = [
-            { id: 'sr-p4-blekinge', srId: 213, name: 'P4 Blekinge', url: 'https://live1.sr.se/p4blek-mp3-96', fallbackUrls: ['https://live1.sr.se/p4blek-aac-128', 'https://live1.sr.se/p4blek-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/213.mp3'] },
-            { id: 'sr-p4-dalarna', srId: 223, name: 'P4 Dalarna', url: 'https://live1.sr.se/p4dala-mp3-96', fallbackUrls: ['https://live1.sr.se/p4dala-aac-128', 'https://live1.sr.se/p4dala-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/223.mp3'] },
-            { id: 'sr-p4-gotland', srId: 205, name: 'P4 Gotland', url: 'https://live1.sr.se/p4gotl-mp3-96', fallbackUrls: ['https://live1.sr.se/p4gotl-aac-128', 'https://live1.sr.se/p4gotl-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/205.mp3'] },
-            { id: 'sr-p4-gavleborg', srId: 210, name: 'P4 Gävleborg', url: 'https://live1.sr.se/p4gavl-mp3-96', fallbackUrls: ['https://live1.sr.se/p4gavl-aac-128', 'https://live1.sr.se/p4gavl-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/210.mp3'] },
-            { id: 'sr-p4-goteborg', srId: 212, name: 'P4 Göteborg', url: 'https://live1.sr.se/p4gbg-mp3-96', fallbackUrls: ['https://live1.sr.se/p4gbg-aac-128', 'https://live1.sr.se/p4gbg-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/212.mp3'] },
-            { id: 'sr-p4-halland', srId: 220, name: 'P4 Halland', url: 'https://live1.sr.se/p4hall-mp3-96', fallbackUrls: ['https://live1.sr.se/p4hall-aac-128', 'https://live1.sr.se/p4hall-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/220.mp3'] },
-            { id: 'sr-p4-jamtland', srId: 200, name: 'P4 Jämtland', url: 'https://live1.sr.se/p4jmtl-mp3-96', fallbackUrls: ['https://live1.sr.se/p4jmtl-aac-128', 'https://live1.sr.se/p4jmtl-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/200.mp3'] },
-            { id: 'sr-p4-jonkoping', srId: 203, name: 'P4 Jönköping', url: 'https://live1.sr.se/p4jkpg-mp3-96', fallbackUrls: ['https://live1.sr.se/p4jkpg-aac-128', 'https://live1.sr.se/p4jkpg-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/203.mp3'] },
-            { id: 'sr-p4-kalmar', srId: 201, name: 'P4 Kalmar', url: 'https://live1.sr.se/p4kalm-mp3-96', fallbackUrls: ['https://live1.sr.se/p4kalm-aac-128', 'https://live1.sr.se/p4kalm-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/201.mp3'] },
-            { id: 'sr-p4-kristianstad', srId: 211, name: 'P4 Kristianstad', url: 'https://live1.sr.se/p4krist-mp3-96', fallbackUrls: ['https://live1.sr.se/p4krist-aac-128', 'https://live1.sr.se/p4krist-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/211.mp3'] },
-            { id: 'sr-p4-kronoberg', srId: 214, name: 'P4 Kronoberg', url: 'https://live1.sr.se/p4kron-mp3-96', fallbackUrls: ['https://live1.sr.se/p4kron-aac-128', 'https://live1.sr.se/p4kron-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/214.mp3'] },
-            { id: 'sr-p4-malmohus', srId: 207, name: 'P4 Malmöhus', url: 'https://live1.sr.se/p4malm-mp3-96', fallbackUrls: ['https://live1.sr.se/p4malm-aac-128', 'https://live1.sr.se/p4malm-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/207.mp3'] },
-            { id: 'sr-p4-norrbotten', srId: 209, name: 'P4 Norrbotten', url: 'https://live1.sr.se/p4nbtn-mp3-96', fallbackUrls: ['https://live1.sr.se/p4nbtn-aac-128', 'https://live1.sr.se/p4nbtn-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/209.mp3'] },
-            { id: 'sr-p4-sjuharad', srId: 206, name: 'P4 Sjuhärad', url: 'https://live1.sr.se/p4sju-mp3-96', fallbackUrls: ['https://live1.sr.se/p4sju-aac-128', 'https://live1.sr.se/p4sju-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/206.mp3'] },
-            { id: 'sr-p4-skaraborg', srId: 208, name: 'P4 Skaraborg', url: 'https://live1.sr.se/p4skbg-mp3-96', fallbackUrls: ['https://live1.sr.se/p4skbg-aac-128', 'https://live1.sr.se/p4skbg-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/208.mp3'] },
-            { id: 'sr-p4-sthlm', srId: 701, name: 'P4 Stockholm', url: 'https://live1.sr.se/p4sth-mp3-96', fallbackUrls: ['https://live1.sr.se/p4sth-aac-128', 'https://live1.sr.se/p4sth-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/701.mp3'] },
-            { id: 'sr-p4-sormland', srId: 202, name: 'P4 Sörmland', url: 'https://live1.sr.se/p4sorm-mp3-96', fallbackUrls: ['https://live1.sr.se/p4sorm-aac-128', 'https://live1.sr.se/p4sorm-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/202.mp3'] },
-            { id: 'sr-p4-uppland', srId: 218, name: 'P4 Uppland', url: 'https://live1.sr.se/p4uppl-mp3-96', fallbackUrls: ['https://live1.sr.se/p4uppl-aac-128', 'https://live1.sr.se/p4uppl-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/218.mp3'] },
-            { id: 'sr-p4-varmland', srId: 204, name: 'P4 Värmland', url: 'https://live1.sr.se/p4vrml-mp3-96', fallbackUrls: ['https://live1.sr.se/p4vrml-aac-128', 'https://live1.sr.se/p4vrml-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/204.mp3'] },
-            { id: 'sr-p4-vast', srId: 219, name: 'P4 Väst', url: 'https://live1.sr.se/p4vast-mp3-96', fallbackUrls: ['https://live1.sr.se/p4vast-aac-128', 'https://live1.sr.se/p4vast-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/219.mp3'] },
-            { id: 'sr-p4-vasterbotten', srId: 215, name: 'P4 Västerbotten', url: 'https://live1.sr.se/p4vbtn-mp3-96', fallbackUrls: ['https://live1.sr.se/p4vbtn-aac-128', 'https://live1.sr.se/p4vbtn-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/215.mp3'] },
-            { id: 'sr-p4-vasternorrland', srId: 216, name: 'P4 Västernorrland', url: 'https://live1.sr.se/p4vnrl-mp3-96', fallbackUrls: ['https://live1.sr.se/p4vnrl-aac-128', 'https://live1.sr.se/p4vnrl-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/216.mp3'] },
-            { id: 'sr-p4-vastmanland', srId: 217, name: 'P4 Västmanland', url: 'https://live1.sr.se/p4vstm-mp3-96', fallbackUrls: ['https://live1.sr.se/p4vstm-aac-128', 'https://live1.sr.se/p4vstm-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/217.mp3'] },
-            { id: 'sr-p4-orebro', srId: 221, name: 'P4 Örebro', url: 'https://live1.sr.se/p4oreb-mp3-96', fallbackUrls: ['https://live1.sr.se/p4oreb-aac-128', 'https://live1.sr.se/p4oreb-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/221.mp3'] },
-            { id: 'sr-p4-ostergotland', srId: 222, name: 'P4 Östergötland', url: 'https://live1.sr.se/p4ostg-mp3-96', fallbackUrls: ['https://live1.sr.se/p4ostg-aac-128', 'https://live1.sr.se/p4ostg-aac-320', 'https://sverigesradio.se/topsy/direkt/srapi/222.mp3'] }
-        ];
+        channels.push(...data.channels);
 
-        /**
-         * Standardlista över svenska radiokanaler med officiella HTTPS-strömmar och reservkedjor.
-         */
-        const DEFAULT_CHANNELS = [
-            {
-                id: 'mix-megapol',
-                name: 'Mix Megapol',
-                shortName: 'MIX',
-                description: 'Den bästa blandningen av musik och underhållning',
-                category: 'commercial',
-                url: 'https://live-bauerse-fm.sharp-stream.com/mixmegapol_instream_se_mp3',
-                fallbackUrls: [
-                    'https://tx-bauerse.sharp-stream.com/http_live.php?i=mixmegapol_instream_se_mp3',
-                    'https://edge-bauerse-01-gos2.sharp-stream.com/mixmegapol_instream_se_mp3',
-                    'https://live-bauerse-fm.sharp-stream.com/mixmegapol_instream_se_aacp'
-                ],
-                color: 'from-pink-500 to-rose-600',
-                isDefault: true
-            },
-            {
-                id: 'rix-fm',
-                name: 'RIX FM',
-                shortName: 'RIX',
-                description: 'Bäst musik just nu – Sveriges största kommersiella nätverk',
-                category: 'commercial',
-                url: 'https://fm01-ice.stream.khz.se/fm01_mp3',
-                fallbackUrls: [
-                    'https://fm01-ice.stream.khz.se/fm01_aac',
-                    'https://edge-bauerse-01-gos2.sharp-stream.com/rixfm_instream_se_mp3'
-                ],
-                color: 'from-red-500 to-rose-700',
-                isDefault: true
-            },
-            {
-                id: 'sr-p1',
-                srId: 132,
-                name: 'Sveriges Radio P1',
-                shortName: 'P1',
-                description: 'Nyheter, samhälle, kultur och vetenskap',
-                category: 'public',
-                url: 'https://live1.sr.se/p1-mp3-96',
-                fallbackUrls: [
-                    'https://live1.sr.se/p1-aac-128',
-                    'https://live1.sr.se/p1-aac-320',
-                    'https://sverigesradio.se/topsy/direkt/srapi/132.mp3'
-                ],
-                color: 'from-sky-500 to-cyan-600',
-                isDefault: true
-            },
-            {
-                id: 'sr-p2',
-                srId: 163,
-                name: 'Sveriges Radio P2',
-                shortName: 'P2',
-                description: 'Klassisk musik, jazz, folkmusik och språk',
-                category: 'public',
-                url: 'https://live1.sr.se/p2-mp3-96',
-                fallbackUrls: [
-                    'https://live1.sr.se/p2-aac-128',
-                    'https://live1.sr.se/p2-aac-320',
-                    'https://sverigesradio.se/topsy/direkt/srapi/163.mp3'
-                ],
-                color: 'from-amber-500 to-orange-600',
-                isDefault: true
-            },
-            {
-                id: 'sr-p3',
-                srId: 164,
-                name: 'Sveriges Radio P3',
-                shortName: 'P3',
-                description: 'Ny musik, humor, populärkultur och samhälle',
-                category: 'public',
-                url: 'https://live1.sr.se/p3-mp3-96',
-                fallbackUrls: [
-                    'https://live1.sr.se/p3-aac-128',
-                    'https://live1.sr.se/p3-aac-320',
-                    'https://sverigesradio.se/topsy/direkt/srapi/164.mp3'
-                ],
-                color: 'from-emerald-500 to-green-600',
-                isDefault: true
-            },
-            {
-                id: 'sr-p4',
-                name: 'Sveriges Radio P4',
-                shortName: 'P4',
-                description: 'Lokala nyheter, sport och bred musik – välj din P4-kanal nedan',
-                category: 'public',
-                url: 'https://live1.sr.se/p4sth-mp3-96',
-                fallbackUrls: [
-                    'https://live1.sr.se/p4sth-aac-128',
-                    'https://live1.sr.se/p4sth-aac-320',
-                    'https://sverigesradio.se/topsy/direkt/srapi/701.mp3'
-                ],
-                color: 'from-purple-500 to-indigo-600',
-                isP4Group: true,
-                isDefault: true
-            },
-            {
-                id: 'aftonbladet',
-                name: 'Aftonbladet',
-                shortName: 'AB',
-                description: 'Senaste nytt, sport och direktsända nyhetssändningar',
-                category: 'commercial',
-                url: 'https://live-bauerse-fm.sharp-stream.com/aftonbladet_instream_se_mp3',
-                fallbackUrls: [
-                    'https://fm05-ice.stream.khz.se/fm05_mp3',
-                    'https://ab-live.akamaized.net/hls/live/2003681/abtv/master.m3u8'
-                ],
-                externalUrl: 'https://www.aftonbladet.se/tv',
-                color: 'from-yellow-500 to-red-600',
-                isDefault: true
-            }
-        ];
+        if (page >= data.pagination.totalpages)
+            break;
 
-        // Applikationens tillstånd (State)
-        let channels = [];
-        let p4Channels = [];
-        let selectedP4Id = 'sr-p4-sthlm';
-        let favorites = [];
-        let currentChannel = null;
-        let isPlaying = false;
-        let currentFilter = 'all';
-        let searchQuery = '';
-        let hlsInstance = null;
-        let activeStreamQueue = [];
-        let activeStreamIndex = 0;
+        page++;
+    }
 
-        // Live-metadata från Sveriges Radios öppna API per srId
-        let srLiveInfo = {};
-        let srApiTimer = null;
+    // Behåll kanaler med direktsändning
+    channels = channels
+        .filter(c => c.liveaudio && c.liveaudio.url)
+        .map(c => ({
+            id: String(c.id),
+            name: c.name,
+            tagline: c.tagline || "",
+            image: c.image || "",
+            url: c.liveaudio.url
+        }));
 
-        // DOM-element
-        const audio = document.getElementById('audioPlayer');
-        const channelsGrid = document.getElementById('channelsGrid');
-        const emptyState = document.getElementById('emptyState');
-        const searchInput = document.getElementById('searchInput');
-        const playPauseBtn = document.getElementById('playPauseBtn');
-        const playPauseIcon = document.getElementById('playPauseIcon');
-        const playerTitle = document.getElementById('playerTitle');
-        const playerSubtitle = document.getElementById('playerSubtitle');
-        const playerLogo = document.getElementById('playerLogo');
-        const playerStatus = document.getElementById('playerStatus');
-        const statusDot = document.getElementById('statusDot');
-        const playerEqualizer = document.getElementById('playerEqualizer');
-        const volumeSlider = document.getElementById('volumeSlider');
-        const volumeIcon = document.getElementById('volumeIcon');
-        const statusBanner = document.getElementById('statusBanner');
-        const srSyncStatus = document.getElementById('srSyncStatus');
-        const srSyncIcon = document.getElementById('srSyncIcon');
-
-        // Initiering vid sidladdning
-        function init() {
-            audio.removeAttribute('crossorigin');
-            loadFromStorage();
-            setupEventListeners();
-            audio.volume = parseFloat(volumeSlider.value);
-            renderChannels();
-
-            // Hämta kanaler, tablå/program och ljudströmmar från SR API och uppdatera varje minut
-            refreshSrApi(false);
-            srApiTimer = setInterval(() => refreshSrApi(false), 60000);
+    // Lägg till Rix FM och Mix Megapol
+    channels.push(
+        {
+            id: "rixfm",
+            name: "Rix FM",
+            tagline: "Bäst musik just nu!",
+            image: "",
+            url: "https://fm01-ice.stream.khz.se/fm01_mp3"
+        },
+        {
+            id: "mixmegapol",
+            name: "Mix Megapol",
+            tagline: "Mer musik, bättre mix!",
+            image: "",
+            url: "https://live-bauerse-fm.sharp-stream.com/mixmegapol_instream_se_aacp"
         }
+    );
 
-        /**
-         * Hämtar data från Sveriges Radios öppna API med fetch först och JSONP-fallback om CORS eller fetch blockeras.
-         */
-        function fetchSrApiEndpoint(endpointUrl, timeoutMs = 6000) {
-            return new Promise((resolve, reject) => {
-                let settled = false;
+    // Sortera alla kanaler alfabetiskt
+    channels.sort((a, b) =>
+        a.name.localeCompare(b.name, "sv")
+    );
 
-                // Försök 1: Standard fetch mot SR API
-                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-                const fetchTimeout = setTimeout(() => {
-                    if (controller) controller.abort();
-                }, timeoutMs);
+    const select = document.getElementById("channels");
+    select.innerHTML = "";
 
-                fetch(endpointUrl, {
-                    signal: controller ? controller.signal : undefined,
-                    headers: { 'Accept': 'application/json' }
-                })
-                    .then(res => {
-                        if (!res.ok) throw new Error('HTTP ' + res.status);
-                        return res.json();
-                    })
-                    .then(data => {
-                        clearTimeout(fetchTimeout);
-                        if (!settled) {
-                            settled = true;
-                            resolve(data);
-                        }
-                    })
-                    .catch(() => {
-                        clearTimeout(fetchTimeout);
-                        if (settled) return;
+    channels.forEach(channel => {
+        const option = document.createElement("option");
+        option.value = channel.id;
+        option.textContent = channel.name;
+        select.appendChild(option);
+    });
 
-                        // Försök 2: JSONP-fallback (kringgår CORS-begränsningar på statiska/lokala sidor)
-                        const cbName = '__srApiJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-                        const sep = endpointUrl.includes('?') ? '&' : '?';
-                        const jsonpUrl = `${endpointUrl}${sep}callback=${cbName}`;
-                        const script = document.createElement('script');
+    // Välj P4 Kristianstad som standard
+    const kristianstad = channels.find(
+        c => c.name === "P4 Kristianstad"
+    );
 
-                        const cleanup = () => {
-                            if (script.parentNode) script.parentNode.removeChild(script);
-                            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-                        };
+    if (kristianstad) {
+        select.value = kristianstad.id;
+    }
 
-                        const jsonpTimer = setTimeout(() => {
-                            cleanup();
-                            if (!settled) {
-                                settled = true;
-                                reject(new Error('SR API timeout'));
-                            }
-                        }, timeoutMs);
+    select.onchange = playSelected;
 
-                        window[cbName] = (data) => {
-                            clearTimeout(jsonpTimer);
-                            cleanup();
-                            if (!settled) {
-                                settled = true;
-                                resolve(data);
-                            }
-                        };
+    playSelected();
+}
 
-                        script.onerror = () => {
-                            clearTimeout(jsonpTimer);
-                            cleanup();
-                            if (!settled) {
-                                settled = true;
-                                reject(new Error('SR API JSONP error'));
-                            }
-                        };
+function playSelected(){
 
-                        script.src = jsonpUrl;
-                        document.body.appendChild(script);
-                    });
-            });
-        }
+    const id = document.getElementById("channels").value;
 
-        /**
-         * Formaterar klockslag från SR API (t.ex. "/Date(1700000000000)/" eller ISO-sträng) till HH:MM.
-         */
-        function formatSrTime(rawVal) {
-            if (!rawVal) return '';
-            let dateObj = null;
-            if (typeof rawVal === 'string') {
-                const msMatch = rawVal.match(/\/Date\((-?\d+)(?:[+-]\d+)?\)\//);
-                if (msMatch) {
-                    dateObj = new Date(parseInt(msMatch[1], 10));
-                } else {
-                    const parsed = Date.parse(rawVal);
-                    if (!Number.isNaN(parsed)) dateObj = new Date(parsed);
-                }
-            } else if (typeof rawVal === 'number') {
-                dateObj = new Date(rawVal);
-            }
-            if (!dateObj || Number.isNaN(dateObj.getTime())) return '';
-            return dateObj.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
-        }
+    const channel = channels.find(c => c.id == id);
 
-        /**
-         * Hämtar kanaler + officiella ljudströmmar (/api/v2/channels) och aktuella program/tablå/låtar (/api/v2/rightnow).
-         */
-        async function refreshSrApi(showFeedback = false) {
-            if (srSyncIcon) srSyncIcon.classList.add('fa-spin');
-            if (srSyncStatus && showFeedback) srSyncStatus.textContent = 'SR API: Synkar...';
+    if(!channel) return;
 
-            try {
-                const [channelsData, rightNowData] = await Promise.allSettled([
-                    fetchSrApiEndpoint('https://api.sr.se/api/v2/channels?format=json&pagination=false'),
-                    fetchSrApiEndpoint('https://api.sr.se/api/v2/rightnow?format=json&pagination=false')
-                ]);
+    document.getElementById("name").textContent = channel.name;
 
-                let gotAnyData = false;
+    document.getElementById("tagline").textContent =
+        channel.tagline || "";
 
-                // 1. Uppdatera officiella ljudströmmar & kanalmetadata från /api/v2/channels
-                if (channelsData.status === 'fulfilled' && channelsData.value && Array.isArray(channelsData.value.channels)) {
-                    gotAnyData = true;
-                    const apiChannelsById = new Map();
-                    channelsData.value.channels.forEach(apiCh => {
-                        if (apiCh && apiCh.id != null) {
-                            apiChannelsById.set(Number(apiCh.id), apiCh);
-                        }
-                    });
+    const img = document.getElementById("image");
 
-                    // Uppdatera P4-kanalernas officiella ström-URL:er om användaren inte manuellt redigerat dem
-                    p4Channels = p4Channels.map(p4 => {
-                        const apiCh = apiChannelsById.get(Number(p4.srId));
-                        const rawApiUrl = apiCh && apiCh.liveaudio && typeof apiCh.liveaudio.url === 'string'
-                            ? apiCh.liveaudio.url.trim()
-                            : '';
-                        if (!rawApiUrl || !/^https?:\/\//i.test(rawApiUrl)) return p4;
+    if(channel.image){
+        img.src = channel.image;
+        img.style.display = "inline";
+    }else{
+        img.style.display = "none";
+        img.removeAttribute("src");
+    }
 
-                        const officialUrl = rawApiUrl.replace(/^http:\/\//i, 'https://');
-                        const existingFallbacks = Array.isArray(p4.fallbackUrls) ? p4.fallbackUrls : [];
-                        const mergedFallbacks = [p4.url, ...existingFallbacks]
-                            .filter(u => u && u !== officialUrl);
+    const player = document.getElementById("player");
 
-                        return {
-                            ...p4,
-                            url: p4.customEdited ? p4.url : officialUrl,
-                            fallbackUrls: [...new Set([
-                                ...(p4.customEdited ? [officialUrl] : []),
-                                ...mergedFallbacks
-                            ])]
-                        };
-                    });
+    player.src = channel.url;
+    player.load();
+}
 
-                    // Uppdatera huvudkanaler (P1, P2, P3 samt aktiv P4-grupp) med officiella SR API-strömmar
-                    channels = channels.map(ch => {
-                        if (ch.id === 'sr-p4') {
-                            const activeP4 = getSelectedP4();
-                            return {
-                                ...ch,
-                                url: activeP4.url,
-                                fallbackUrls: activeP4.fallbackUrls || ch.fallbackUrls
-                            };
-                        }
-                        if (!ch.srId) return ch;
-                        const apiCh = apiChannelsById.get(Number(ch.srId));
-                        const rawApiUrl = apiCh && apiCh.liveaudio && typeof apiCh.liveaudio.url === 'string'
-                            ? apiCh.liveaudio.url.trim()
-                            : '';
-                        if (!rawApiUrl || !/^https?:\/\//i.test(rawApiUrl)) return ch;
+loadChannels().catch(error => {
+    console.error("Kunde inte ladda radiokanaler:", error);
+    document.getElementById("name").textContent =
+        "Kunde inte ladda kanalerna. Försök igen.";
+});
 
-                        const officialUrl = rawApiUrl.replace(/^http:\/\//i, 'https://');
-                        const existingFallbacks = Array.isArray(ch.fallbackUrls) ? ch.fallbackUrls : [];
-                        const mergedFallbacks = [ch.url, ...existingFallbacks]
-                            .filter(u => u && u !== officialUrl);
+</script>
 
-                        return {
-                            ...ch,
-                            url: ch.customEdited ? ch.url : officialUrl,
-                            fallbackUrls: [...new Set([
-                                ...(ch.customEdited ? [officialUrl] : []),
-                                ...mergedFallbacks
-                            ])]
-                        };
-                    });
-                }
-
-                // 2. Uppdatera aktuella program, tablå-tider och pågående låtar från /api/v2/rightnow
-                if (rightNowData.status === 'fulfilled' && rightNowData.value && Array.isArray(rightNowData.value.channels)) {
-                    gotAnyData = true;
-                    const nextLiveInfo = {};
-
-                    rightNowData.value.channels.forEach(item => {
-                        if (!item || item.id == null) return;
-                        const chId = Number(item.id);
-                        const currentProg = item.currentscheduledepisode || {};
-                        const nextProg = item.nextscheduledepisode || {};
-                        const song = item.song || {};
-                        const prevSong = item.previoussong || {};
-
-                        const startStr = formatSrTime(currentProg.starttimeutc);
-                        const endStr = formatSrTime(currentProg.endtimeutc);
-                        const timeRange = (startStr && endStr) ? `${startStr}–${endStr}` : '';
-
-                        const programTitle = currentProg.title || (item.name ? `Direktsändning` : '');
-                        const programSubtitle = currentProg.subtitle || '';
-                        const songTitle = song.title || '';
-                        const artistName = song.artist || '';
-                        const nextProgramTitle = nextProg.title || '';
-                        const nextStartStr = formatSrTime(nextProg.starttimeutc);
-
-                        nextLiveInfo[chId] = {
-                            channelName: item.name || '',
-                            programTitle,
-                            programSubtitle,
-                            timeRange,
-                            songTitle,
-                            artistName,
-                            prevSongTitle: prevSong.title || '',
-                            nextProgramTitle,
-                            nextStartStr
-                        };
-                    });
-
-                    srLiveInfo = nextLiveInfo;
-                }
-
-                if (gotAnyData) {
-                    saveChannels();
-                    if (currentChannel) {
-                        const refreshedCurrent = resolvePlayableChannel(
-                            channels.find(c => c.id === currentChannel.id) || currentChannel
-                        );
-                        if (refreshedCurrent) {
-                            currentChannel = {
-                                ...refreshedCurrent,
-                                url: currentChannel.url,
-                                fallbackUrls: currentChannel.fallbackUrls
-                            };
-                        }
-                        updatePlayerUI();
-                    }
-                    renderChannels();
-                    if (srSyncStatus) {
-                        const nowTime = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
-                        srSyncStatus.textContent = `SR API: Live (${nowTime})`;
-                    }
-                } else if (srSyncStatus) {
-                    srSyncStatus.textContent = 'SR API: Reservläge';
-                }
-            } catch (err) {
-                console.warn('Kunde inte hämta data från SR API, använder reservlänkar:', err);
-                if (srSyncStatus) {
-                    srSyncStatus.textContent = 'SR API: Reservläge';
-                }
-            } finally {
-                if (srSyncIcon) srSyncIcon.classList.remove('fa-spin');
-            }
-        }
-
-        /**
-         * Returnerar live-information (program, tablåtid och aktuell låt) för ett givet srId.
-         */
-        function getSrLiveMeta(srId) {
-            if (!srId) return null;
-            return srLiveInfo[Number(srId)] || null;
-        }
-
-        /**
-         * Bygger en tydlig beskrivningstext med aktuellt program, tablåtid och låt om tillgängligt.
-         */
-        function buildChannelLiveSummary(channel, fallbackDesc = '') {
-            const meta = getSrLiveMeta(channel && channel.srId);
-            if (!meta) return fallbackDesc;
-
-            const parts = [];
-            if (meta.programTitle) {
-                parts.push(meta.timeRange ? `${meta.programTitle} (${meta.timeRange})` : meta.programTitle);
-            }
-            if (meta.songTitle) {
-                parts.push(meta.artistName ? `Låt: ${meta.artistName} – ${meta.songTitle}` : `Låt: ${meta.songTitle}`);
-            } else if (meta.programSubtitle) {
-                parts.push(meta.programSubtitle);
-            } else if (meta.nextProgramTitle) {
-                parts.push(meta.nextStartStr ? `Nästa: ${meta.nextProgramTitle} (${meta.nextStartStr})` : `Nästa: ${meta.nextProgramTitle}`);
-            }
-
-            return parts.length > 0 ? parts.join(' • ') : fallbackDesc;
-        }
-
-        // Ladda sparade kanaler och favoriter från localStorage och migrera gamla strömlänkar
-        function loadFromStorage() {
-            try {
-                const savedP4List = localStorage.getItem('sv_webbradio_p4_list_v1');
-                if (savedP4List) {
-                    const parsedP4 = JSON.parse(savedP4List);
-                    p4Channels = DEFAULT_P4_CHANNELS.map(defP4 => {
-                        const existing = parsedP4.find(p => p.id === defP4.id);
-                        if (existing && existing.customEdited) {
-                            return { ...defP4, url: existing.url, customEdited: true };
-                        }
-                        return { ...defP4 };
-                    });
-                } else {
-                    p4Channels = [...DEFAULT_P4_CHANNELS];
-                }
-
-                const savedP4Id = localStorage.getItem('sv_webbradio_selected_p4_v1');
-                if (savedP4Id && p4Channels.some(p => p.id === savedP4Id)) {
-                    selectedP4Id = savedP4Id;
-                }
-
-                const savedChannels = localStorage.getItem('sv_webbradio_channels_v1');
-                if (savedChannels) {
-                    const parsed = JSON.parse(savedChannels);
-                    const cleaned = parsed.filter(c => !c.id.startsWith('sr-p4-') || c.id === 'sr-p4');
-                    
-                    const migrated = cleaned.map(ch => {
-                        const defCh = DEFAULT_CHANNELS.find(d => d.id === ch.id);
-                        if (defCh) {
-                            if (!ch.customEdited) {
-                                return { ...defCh };
-                            }
-                            return { ...defCh, ...ch, fallbackUrls: defCh.fallbackUrls };
-                        }
-                        return ch;
-                    });
-
-                    DEFAULT_CHANNELS.forEach((defCh, idx) => {
-                        if (!migrated.some(c => c.id === defCh.id)) {
-                            migrated.splice(idx, 0, { ...defCh });
-                        }
-                    });
-
-                    channels = migrated;
-                } else {
-                    channels = [...DEFAULT_CHANNELS];
-                }
-                saveChannels();
-
-                const savedFavs = localStorage.getItem('sv_webbradio_favs_v1');
-                if (savedFavs) {
-                    favorites = JSON.parse(savedFavs);
-                    if (favorites.some(id => id.startsWith('sr-p4-'))) {
-                        favorites = [...new Set([...favorites.filter(id => !id.startsWith('sr-p4-')), 'sr-p4'])];
-                        saveFavorites();
-                    }
-                }
-            } catch (e) {
-                console.error('Kunde inte läsa från localStorage:', e);
-                channels = [...DEFAULT_CHANNELS];
-                p4Channels = [...DEFAULT_P4_CHANNELS];
-            }
-        }
-
-        function saveChannels() {
-            try {
-                localStorage.setItem('sv_webbradio_channels_v1', JSON.stringify(channels));
-                localStorage.setItem('sv_webbradio_p4_list_v1', JSON.stringify(p4Channels));
-                localStorage.setItem('sv_webbradio_selected_p4_v1', selectedP4Id);
-            } catch (e) {
-                console.error('Kunde inte spara kanaler:', e);
-            }
-        }
-
-        function saveFavorites() {
-            try {
-                localStorage.setItem('sv_webbradio_favs_v1', JSON.stringify(favorites));
-            } catch (e) {
-                console.error('Kunde inte spara favoriter:', e);
-            }
-        }
-
-        // Hämta aktivt regionalt P4-objekt
-        function getSelectedP4() {
-            return p4Channels.find(p => p.id === selectedP4Id) || p4Channels[0];
-        }
-
-        // Bygg komplett spelbart kanalobjekt (löser ut vald P4-kanal om id === 'sr-p4')
-        function resolvePlayableChannel(channel) {
-            if (!channel) return null;
-            if (channel.isP4Group || channel.id === 'sr-p4') {
-                const activeP4 = getSelectedP4();
-                return {
-                    ...channel,
-                    srId: activeP4.srId,
-                    name: `Sveriges Radio ${activeP4.name}`,
-                    shortName: 'P4',
-                    description: `Lokala nyheter, sport och musik – ${activeP4.name}`,
-                    url: activeP4.url,
-                    fallbackUrls: activeP4.fallbackUrls || [],
-                    activeP4Name: activeP4.name
-                };
-            }
-            return channel;
-        }
-
-        // Hantera byte i P4-rullgardinsmenyn
-        function handleP4Change(newP4Id, autoPlay = true) {
-            selectedP4Id = newP4Id;
-            saveChannels();
-
-            const p4Base = channels.find(c => c.id === 'sr-p4');
-            if (!p4Base) return;
-
-            const resolvedP4 = resolvePlayableChannel(p4Base);
-
-            if (autoPlay || (currentChannel && currentChannel.id === 'sr-p4')) {
-                currentChannel = resolvedP4;
-                hideBanner();
-                updatePlayerUI();
-                beginChannelPlayback(resolvedP4);
-            }
-
-            renderChannels();
-        }
-
-        // Rendera kanalkorten
-        function renderChannels() {
-            const q = searchQuery.trim().toLowerCase();
-
-            const filtered = channels.filter(channel => {
-                if (currentFilter === 'favorites' && !favorites.includes(channel.id)) return false;
-                if (currentFilter === 'public' && channel.category !== 'public') return false;
-                if (currentFilter === 'commercial' && channel.category !== 'commercial') return false;
-
-                if (q) {
-                    const isP4 = channel.isP4Group || channel.id === 'sr-p4';
-                    const activeP4 = isP4 ? getSelectedP4() : null;
-                    const liveSummary = buildChannelLiveSummary(
-                        isP4 && activeP4 ? { ...channel, srId: activeP4.srId } : channel,
-                        channel.description || ''
-                    );
-
-                    const matchMain = channel.name.toLowerCase().includes(q) ||
-                                      (channel.description && channel.description.toLowerCase().includes(q)) ||
-                                      liveSummary.toLowerCase().includes(q);
-                    const matchP4Sub = isP4 && p4Channels.some(p => {
-                        const p4Live = buildChannelLiveSummary({ srId: p.srId }, '');
-                        return p.name.toLowerCase().includes(q) || p4Live.toLowerCase().includes(q);
-                    });
-                    if (!matchMain && !matchP4Sub) return false;
-                }
-                return true;
-            });
-
-            if (filtered.length === 0) {
-                channelsGrid.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-
-            // Om användaren söker efter en specifik P4-ort (t.ex. "Göteborg"), förvälj den i rullgardinen
-            if (q) {
-                const matchedP4 = p4Channels.find(p => p.name.toLowerCase().includes(q));
-                if (matchedP4 && matchedP4.id !== selectedP4Id) {
-                    selectedP4Id = matchedP4.id;
-                    saveChannels();
-                }
-            }
-
-            channelsGrid.innerHTML = filtered.map(channel => {
-                const isFav = favorites.includes(channel.id);
-                const isCurrent = currentChannel && currentChannel.id === channel.id;
-                const isP4 = channel.isP4Group || channel.id === 'sr-p4';
-                const activeP4 = isP4 ? getSelectedP4() : null;
-                const effectiveSrId = isP4 && activeP4 ? activeP4.srId : channel.srId;
-                const liveMeta = getSrLiveMeta(effectiveSrId);
-                const liveSummary = buildChannelLiveSummary(
-                    { ...channel, srId: effectiveSrId },
-                    channel.description || ''
-                );
-
-                const p4DropdownHtml = isP4 ? `
-                    <div class="mt-3" onclick="event.stopPropagation()">
-                        <label for="p4Select" class="block text-[11px] font-medium text-slate-400 mb-1">
-                            Välj lokal P4-kanal:
-                        </label>
-                        <div class="relative">
-                            <select id="p4Select" onchange="handleP4Change(this.value, true)"
-                                class="w-full appearance-none pl-3 pr-8 py-2 rounded-xl bg-slate-950/90 border border-slate-700/80 hover:border-purple-400/60 focus:border-purple-400 text-xs font-medium text-white focus:outline-none transition cursor-pointer">
-                                ${p4Channels.map(p4 => {
-                                    const p4Meta = getSrLiveMeta(p4.srId);
-                                    const progTag = p4Meta && p4Meta.programTitle ? ` – ${p4Meta.programTitle}` : '';
-                                    return `
-                                    <option value="${p4.id}" ${p4.id === selectedP4Id ? 'selected' : ''}>
-                                        ${escapeHtml(p4.name + progTag)}
-                                    </option>
-                                `}).join('')}
-                            </select>
-                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"></i>
-                        </div>
-                    </div>
-                ` : '';
-
-                const liveBadgeHtml = liveMeta && (liveMeta.programTitle || liveMeta.songTitle) ? `
-                    <div class="mt-2.5 flex items-center gap-1.5 text-[11px] text-sky-300/90 bg-sky-500/10 border border-sky-500/20 rounded-lg px-2.5 py-1">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-                        <span class="truncate">${escapeHtml(liveSummary)}</span>
-                    </div>
-                ` : '';
-
-                return `
-                <div onclick="selectChannel('${channel.id}')"
-                    class="group relative rounded-2xl p-4 bg-slate-900/80 hover:bg-slate-900 border ${isCurrent ? 'border-sky-500/70 ring-1 ring-sky-500/30 bg-slate-900' : 'border-slate-800/90 hover:border-slate-700'} transition-all duration-200 flex flex-col justify-between cursor-pointer shadow-sm hover:shadow-xl hover:shadow-black/30">
-                    
-                    <div>
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-3.5 min-w-0">
-                                <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${channel.color || 'from-sky-500 to-indigo-600'} flex items-center justify-center text-white font-bold text-sm tracking-wide shadow-md shrink-0">
-                                    ${escapeHtml(channel.shortName || channel.name.substring(0, 3).toUpperCase())}
-                                </div>
-                                <div class="min-w-0">
-                                    <h3 class="text-base font-semibold text-white group-hover:text-sky-400 transition truncate">
-                                        ${escapeHtml(isP4 ? `SR ${activeP4.name}` : channel.name)}
-                                    </h3>
-                                    <p class="text-xs text-slate-400 line-clamp-2 mt-0.5">
-                                        ${escapeHtml(channel.description || '')}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <!-- Åtgärdsknappar: Favorit & Redigera -->
-                            <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
-                                <button onclick="toggleFavorite('${channel.id}')" title="${isFav ? 'Ta bort favorit' : 'Spara som favorit'}"
-                                    class="w-8 h-8 rounded-lg hover:bg-slate-800 flex items-center justify-center transition cursor-pointer ${isFav ? 'text-amber-400' : 'text-slate-500 hover:text-slate-300'}">
-                                    <i class="fa-${isFav ? 'solid' : 'regular'} fa-star text-xs"></i>
-                                </button>
-                                <button onclick="openModal('${channel.id}')" title="Redigera kanal & strömlänk"
-                                    class="w-8 h-8 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-slate-300 flex items-center justify-center transition cursor-pointer">
-                                    <i class="fa-solid fa-pen text-xs"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        ${liveBadgeHtml}
-                        ${p4DropdownHtml}
-                    </div>
-
-                    <!-- Nedre rad: Kategori & Spela-indikator -->
-                    <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between">
-                        <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">
-                            ${isP4 ? 'Public Service • 25 kanaler' : (channel.category === 'public' ? 'Public Service' : 'Kommersiell')}
-                        </span>
-
-                        <div class="flex items-center gap-2">
-                            ${isCurrent && isPlaying ? `
-                                <span class="text-xs font-medium text-sky-400 flex items-center gap-1.5">
-                                    <span class="flex items-end gap-0.5 h-3 playing text-sky-400">
-                                        <span class="eq-bar"></span>
-                                        <span class="eq-bar"></span>
-                                        <span class="eq-bar"></span>
-                                    </span>
-                                    Spelar
-                                </span>
-                            ` : `
-                                <span class="w-8 h-8 rounded-full bg-slate-800 group-hover:bg-sky-500 text-slate-300 group-hover:text-white flex items-center justify-center transition">
-                                    <i class="fa-solid ${isCurrent && isPlaying ? 'fa-pause' : 'fa-play'} text-xs ${isCurrent && isPlaying ? '' : 'ml-0.5'}"></i>
-                                </span>
-                            `}
-                        </div>
-                    </div>
-                </div>
-                `;
-            }).join('');
-        }
-
-        // Välj och starta en radiokanal
-        function selectChannel(id) {
-            const baseChannel = channels.find(c => c.id === id);
-            if (!baseChannel) return;
-
-            const channel = resolvePlayableChannel(baseChannel);
-
-            // Om samma kanal klickas igen, växla play/paus
-            if (currentChannel && currentChannel.id === channel.id && currentChannel.url === channel.url) {
-                togglePlay();
-                return;
-            }
-
-            currentChannel = channel;
-            hideBanner();
-            updatePlayerUI();
-            beginChannelPlayback(channel);
-            renderChannels();
-        }
-
-        // Bygg strömkö (huvud-URL + samtliga reservlänkar) och starta första strömmen
-        function beginChannelPlayback(channel) {
-            const urls = [channel.url];
-            if (Array.isArray(channel.fallbackUrls)) {
-                channel.fallbackUrls.forEach(u => {
-                    if (u && !urls.includes(u)) urls.push(u);
-                });
-            } else if (channel.fallbackUrl && !urls.includes(channel.fallbackUrl)) {
-                urls.push(channel.fallbackUrl);
-            }
-
-            activeStreamQueue = urls;
-            activeStreamIndex = 0;
-            startStream(activeStreamQueue[0]);
-        }
-
-        // Löser ut .m3u / .pls spellistor om möjligt, annars returneras original-URL
-        async function resolvePlaylistUrl(url) {
-            const lower = url.toLowerCase();
-            if (!lower.endsWith('.m3u') && !lower.endsWith('.pls')) {
-                return url;
-            }
-            try {
-                const res = await fetch(url);
-                if (!res.ok) return url;
-                const text = await res.text();
-                const lines = text.split(/\r?\n/).map(l => l.trim());
-                if (lower.endsWith('.pls')) {
-                    const fileLine = lines.find(l => /^File\d+=/i.test(l));
-                    if (fileLine) return fileLine.split('=').slice(1).join('=').trim();
-                } else {
-                    const streamLine = lines.find(l => l && !l.startsWith('#') && /^https?:\/\//i.test(l));
-                    if (streamLine) return streamLine;
-                }
-            } catch (e) {
-                // Om CORS hindrar läsning av .m3u/.pls försöker vi direkt i <audio>-elementet
-            }
-            return url;
-        }
-
-        // Starta ljudström (stöder både vanlig MP3/AAC utan CORS-krav och HLS .m3u8)
-        async function startStream(rawUrl) {
-            if (!rawUrl || !currentChannel) return;
-            const requestToken = Symbol('streamRequest');
-            activeStreamToken = requestToken;
-
-            setStatus(activeStreamIndex === 0 ? 'Ansluter...' : `Testar reservström (${activeStreamIndex}/${activeStreamQueue.length - 1})...`, 'connecting');
-
-            if (hlsInstance) {
-                hlsInstance.destroy();
-                hlsInstance = null;
-            }
-
-            audio.pause();
-            audio.removeAttribute('crossorigin');
-            audio.removeAttribute('src');
-
-            const streamUrl = await resolvePlaylistUrl(rawUrl);
-            if (!currentChannel || activeStreamToken !== requestToken) return;
-
-            if (streamUrl.toLowerCase().includes('.m3u8')) {
-                if (Hls.isSupported()) {
-                    hlsInstance = new Hls({
-                        enableWorker: true,
-                        lowLatencyMode: true
-                    });
-                    hlsInstance.loadSource(streamUrl);
-                    hlsInstance.attachMedia(audio);
-                    hlsInstance.on(Hls.Events.MANIFEST_PARSED, function() {
-                        if (activeStreamToken !== requestToken) return;
-                        const p = audio.play();
-                        if (p && typeof p.catch === 'function') p.catch(handlePlayError);
-                    });
-                    hlsInstance.on(Hls.Events.ERROR, function(event, data) {
-                        if (activeStreamToken !== requestToken) return;
-                        if (data.fatal) {
-                            handleStreamFailure();
-                        }
-                    });
-                } else if (audio.canPlayType('application/vnd.apple.mpegurl')) {
-                    audio.src = streamUrl;
-                    const p = audio.play();
-                    if (p && typeof p.catch === 'function') p.catch(handlePlayError);
-                } else {
-                    handleStreamFailure();
-                }
-            } else {
-                audio.src = streamUrl;
-                audio.load();
-                const p = audio.play();
-                if (p && typeof p.catch === 'function') p.catch(handlePlayError);
-            }
-        }
-
-        // Hantera uppspelningsfel och stega igenom hela reservkedjan innan felmeddelande visas
-        function handleStreamFailure() {
-            if (activeStreamIndex + 1 < activeStreamQueue.length) {
-                activeStreamIndex++;
-                startStream(activeStreamQueue[activeStreamIndex]);
-                return;
-            }
-
-            isPlaying = false;
-            updatePlayButton();
-            setStatus('Kunde inte ansluta', 'error');
-            renderChannels();
-            
-            document.getElementById('bannerTitle').textContent = `Kunde inte spela upp ${currentChannel ? currentChannel.name : 'kanalen'}`;
-            const extraLink = currentChannel && currentChannel.externalUrl 
-                ? ` <a href="${currentChannel.externalUrl}" target="_blank" rel="noopener noreferrer" class="underline text-amber-300 hover:text-amber-200 font-medium">Öppna ${currentChannel.name} Live i ny flik <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>`
-                : '';
-            const triedList = activeStreamQueue.length > 0
-                ? `<div class="mt-2 text-[11px] text-amber-200/70 break-all">Testade strömmar: ${escapeHtml(activeStreamQueue.join(' , '))}</div>`
-                : '';
-            document.getElementById('bannerText').innerHTML = 
-                'Alla tillgängliga strömlänkar för kanalen testades men svarade inte just nu (kan bero på nätverks-/brandväggsblockering eller att strömmen kräver direkt åtkomst). Klicka på penn-ikonen på kanalkortet om du vill ange en egen ström-URL.' + extraLink + triedList;
-            statusBanner.classList.remove('hidden');
-        }
-
-        function handlePlayError(error) {
-            console.warn('Uppspelningsfel:', error);
-            if (error && error.name === 'NotAllowedError') {
-                isPlaying = false;
-                updatePlayButton();
-                setStatus('Klicka på Play för att starta', 'idle');
-                return;
-            }
-            if (!error || error.name !== 'AbortError') {
-                handleStreamFailure();
-            }
-        }
-
-        // Spela / Pausa
-        function togglePlay() {
-            if (!currentChannel) {
-                if (channels.length > 0) selectChannel(channels[0].id);
-                return;
-            }
-
-            if (isPlaying) {
-                audio.pause();
-            } else {
-                beginChannelPlayback(currentChannel);
-            }
-        }
-
-        // Uppdatera spelargränssnittet
-        function updatePlayerUI() {
-            if (!currentChannel) return;
-            playPauseBtn.disabled = false;
-            playerTitle.textContent = currentChannel.name;
-            playerSubtitle.textContent = buildChannelLiveSummary(
-                currentChannel,
-                currentChannel.description || 'Direktsändning'
-            );
-            playerLogo.className = `w-12 h-12 rounded-xl bg-gradient-to-br ${currentChannel.color || 'from-sky-500 to-indigo-600'} flex items-center justify-center text-white font-bold text-sm tracking-wide shrink-0 shadow-md`;
-            playerLogo.textContent = currentChannel.shortName || currentChannel.name.substring(0, 3).toUpperCase();
-        }
-
-        function updatePlayButton() {
-            if (isPlaying) {
-                playPauseIcon.className = 'fa-solid fa-pause text-lg';
-                playerEqualizer.classList.remove('hidden');
-                playerEqualizer.classList.add('flex', 'playing');
-            } else {
-                playPauseIcon.className = 'fa-solid fa-play text-lg ml-0.5';
-                playerEqualizer.classList.add('hidden');
-                playerEqualizer.classList.remove('flex', 'playing');
-            }
-        }
-
-        function setStatus(text, state) {
-            playerStatus.classList.remove('hidden');
-            playerStatus.classList.add('inline-flex');
-            const dotColors = {
-                playing: 'bg-emerald-400 animate-pulse',
-                connecting: 'bg-amber-400 animate-ping',
-                error: 'bg-rose-500',
-                idle: 'bg-slate-500'
-            };
-            statusDot.className = `w-1.5 h-1.5 rounded-full ${dotColors[state] || dotColors.idle}`;
-            playerStatus.lastChild.textContent = ' ' + text;
-        }
-
-        // Favoriter & Filtrering
-        function toggleFavorite(id) {
-            if (favorites.includes(id)) {
-                favorites = favorites.filter(f => f !== id);
-            } else {
-                favorites.push(id);
-            }
-            saveFavorites();
-            renderChannels();
-        }
-
-        function setFilter(filter) {
-            currentFilter = filter;
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                if (btn.dataset.filter === filter) {
-                    btn.className = 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-sky-500 text-white transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer';
-                } else {
-                    btn.className = 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-800/80 text-slate-300 hover:bg-slate-800 transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer';
-                }
-            });
-            renderChannels();
-        }
-
-        // Volymkontroll
-        function toggleMute() {
-            audio.muted = !audio.muted;
-            updateVolumeIcon();
-        }
-
-        function updateVolumeIcon() {
-            if (audio.muted || audio.volume === 0) {
-                volumeIcon.className = 'fa-solid fa-volume-xmark text-sm text-rose-400';
-            } else if (audio.volume < 0.5) {
-                volumeIcon.className = 'fa-solid fa-volume-low text-sm';
-            } else {
-                volumeIcon.className = 'fa-solid fa-volume-high text-sm';
-            }
-        }
-
-        // Modalhantering (Lägg till / Redigera kanal)
-        function openModal(channelId = null) {
-            const modal = document.getElementById('channelModal');
-            const deleteBtn = document.getElementById('deleteChannelBtn');
-            const p4Hint = document.getElementById('p4EditHint');
-            const nameInput = document.getElementById('channelNameInput');
-            const descInput = document.getElementById('channelDescInput');
-            const categoryRow = document.getElementById('categoryColorRow');
-
-            if (channelId) {
-                const ch = channels.find(c => c.id === channelId);
-                if (!ch) return;
-
-                document.getElementById('editChannelId').value = ch.id;
-                if (ch.id === 'sr-p4') {
-                    const activeP4 = getSelectedP4();
-                    document.getElementById('modalTitle').textContent = `Redigera ${activeP4.name}`;
-                    nameInput.value = activeP4.name;
-                    nameInput.disabled = true;
-                    descInput.value = ch.description || '';
-                    document.getElementById('channelUrlInput').value = activeP4.url;
-                    document.getElementById('channelCategoryInput').value = ch.category;
-                    document.getElementById('channelColorInput').value = ch.color || 'from-purple-500 to-indigo-600';
-                    p4Hint.classList.remove('hidden');
-                    categoryRow.classList.add('opacity-50', 'pointer-events-none');
-                } else {
-                    document.getElementById('modalTitle').textContent = 'Redigera radiokanal';
-                    nameInput.value = ch.name;
-                    nameInput.disabled = false;
-                    descInput.value = ch.description || '';
-                    document.getElementById('channelUrlInput').value = ch.url;
-                    document.getElementById('channelCategoryInput').value = ch.category;
-                    document.getElementById('channelColorInput').value = ch.color || 'from-sky-500 to-blue-600';
-                    p4Hint.classList.add('hidden');
-                    categoryRow.classList.remove('opacity-50', 'pointer-events-none');
-                }
-                deleteBtn.classList.toggle('hidden', !!ch.isDefault);
-            } else {
-                document.getElementById('modalTitle').textContent = 'Lägg till radiokanal';
-                document.getElementById('editChannelId').value = '';
-                document.getElementById('channelForm').reset();
-                nameInput.disabled = false;
-                p4Hint.classList.add('hidden');
-                categoryRow.classList.remove('opacity-50', 'pointer-events-none');
-                deleteBtn.classList.add('hidden');
-            }
-
-            modal.classList.remove('hidden');
-        }
-
-        function closeModal() {
-            document.getElementById('channelModal').classList.add('hidden');
-        }
-
-        function deleteCurrentModalChannel() {
-            const id = document.getElementById('editChannelId').value;
-            if (!id) return;
-            channels = channels.filter(c => c.id !== id);
-            favorites = favorites.filter(f => f !== id);
-            if (currentChannel && currentChannel.id === id) {
-                audio.pause();
-                currentChannel = null;
-                isPlaying = false;
-                updatePlayButton();
-                playerTitle.textContent = 'Välj en radiokanal';
-                playerSubtitle.textContent = 'Klicka på valfri kanal ovan för att börja lyssna';
-                playPauseBtn.disabled = true;
-                setStatus('Redo', 'idle');
-            }
-            saveChannels();
-            saveFavorites();
-            renderChannels();
-            closeModal();
-        }
-
-        function hideBanner() {
-            statusBanner.classList.add('hidden');
-        }
-
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-
-        // Händelselyssnare
-        function setupEventListeners() {
-            searchInput.addEventListener('input', (e) => {
-                searchQuery = e.target.value;
-                renderChannels();
-            });
-
-            volumeSlider.addEventListener('input', (e) => {
-                audio.volume = parseFloat(e.target.value);
-                audio.muted = false;
-                updateVolumeIcon();
-            });
-
-            audio.addEventListener('playing', () => {
-                isPlaying = true;
-                updatePlayButton();
-                setStatus('Direktsändning', 'playing');
-                hideBanner();
-                renderChannels();
-            });
-
-            audio.addEventListener('pause', () => {
-                isPlaying = false;
-                updatePlayButton();
-                if (currentChannel) setStatus('Pausad', 'idle');
-                renderChannels();
-            });
-
-            audio.addEventListener('waiting', () => {
-                if (currentChannel) setStatus('Buffrar...', 'connecting');
-            });
-
-            audio.addEventListener('error', () => {
-                if (currentChannel && audio.getAttribute('src')) {
-                    handleStreamFailure();
-                }
-            });
-
-            document.getElementById('channelForm').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const id = document.getElementById('editChannelId').value;
-                const name = document.getElementById('channelNameInput').value.trim();
-                const description = document.getElementById('channelDescInput').value.trim();
-                const url = document.getElementById('channelUrlInput').value.trim();
-                const category = document.getElementById('channelCategoryInput').value;
-                const color = document.getElementById('channelColorInput').value;
-
-                if (id === 'sr-p4') {
-                    const p4Index = p4Channels.findIndex(p => p.id === selectedP4Id);
-                    if (p4Index !== -1) {
-                        p4Channels[p4Index].url = url;
-                        p4Channels[p4Index].customEdited = true;
-                    }
-                    const cardIndex = channels.findIndex(c => c.id === 'sr-p4');
-                    if (cardIndex !== -1) {
-                        channels[cardIndex].color = color;
-                    }
-                    if (currentChannel && currentChannel.id === 'sr-p4') {
-                        currentChannel = resolvePlayableChannel(channels[cardIndex]);
-                        updatePlayerUI();
-                        beginChannelPlayback(currentChannel);
-                    }
-                } else if (id) {
-                    const index = channels.findIndex(c => c.id === id);
-                    if (index !== -1) {
-                        channels[index] = {
-                            ...channels[index],
-                            name,
-                            shortName: name.substring(0, 3).toUpperCase(),
-                            description,
-                            url,
-                            category,
-                            color,
-                            customEdited: true
-                        };
-                        if (currentChannel && currentChannel.id === id) {
-                            currentChannel = channels[index];
-                            updatePlayerUI();
-                            beginChannelPlayback(currentChannel);
-                        }
-                    }
-                } else {
-                    const newChannel = {
-                        id: 'custom-' + Date.now(),
-                        name,
-                        shortName: name.substring(0, 3).toUpperCase(),
-                        description,
-                        url,
-                        category,
-                        color,
-                        isDefault: false,
-                        customEdited: true
-                    };
-                    channels.unshift(newChannel);
-                }
-
-                saveChannels();
-                renderChannels();
-                closeModal();
-            });
-
-            document.addEventListener('keydown', (e) => {
-                if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
-                    e.preventDefault();
-                    togglePlay();
-                }
-            });
-        }
-
-        window.addEventListener('DOMContentLoaded', init);
-    </script>
 </body>
 </html>
